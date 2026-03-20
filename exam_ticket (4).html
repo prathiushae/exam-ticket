@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EXAM TICKET – KG College</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1928;
+    --surface2: #232235;
+    --border: #2e2d45;
+    --accent1: #ff6b6b;
+    --accent2: #ffd93d;
+    --accent3: #6bcb77;
+    --accent4: #4d96ff;
+    --accent5: #c77dff;
+    --text: #fffffe;
+    --muted: #a7a5c0;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(77,150,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(199,125,255,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  /* HEADER */
+  .header {
+    position: relative; z-index: 10;
+    background: linear-gradient(135deg, #1a1928 0%, #16152a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 20px 0; text-align: center;
+  }
+  .college-name { font-family: 'Syne', sans-serif; font-size: clamp(13px,3.5vw,18px); font-weight: 600; color: var(--accent2); letter-spacing: 0.04em; text-transform: uppercase; }
+  .exam-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(28px,8vw,52px); font-weight: 800; letter-spacing: 0.12em;
+    background: linear-gradient(90deg, var(--accent4), var(--accent5), var(--accent1));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1.1; margin: 4px 0 20px;
+  }
+  .dash-cards { display: flex; gap: 10px; padding: 0 0 20px; justify-content: center; flex-wrap: wrap; }
+  .dash-card {
+    flex: 1; min-width: 100px; max-width: 180px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; cursor: pointer;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .dash-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 3px 3px 0 0; }
+  .dash-card.total::before { background: var(--accent4); }
+  .dash-card.eligible::before { background: var(--accent3); }
+  .dash-card.not-eligible::before { background: var(--accent1); }
+  .dash-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .dash-card.active.total { border-color: var(--accent4); box-shadow: 0 0 0 2px rgba(77,150,255,0.3); }
+  .dash-card.active.eligible { border-color: var(--accent3); box-shadow: 0 0 0 2px rgba(107,203,119,0.3); }
+  .dash-card.active.not-eligible { border-color: var(--accent1); box-shadow: 0 0 0 2px rgba(255,107,107,0.3); }
+  .dash-num { font-family: 'Syne', sans-serif; font-size: clamp(28px,7vw,38px); font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .dash-card.total .dash-num { color: var(--accent4); }
+  .dash-card.eligible .dash-num { color: var(--accent3); }
+  .dash-card.not-eligible .dash-num { color: var(--accent1); }
+  .dash-label { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.3; }
+  .edit-btn-wrap { position: absolute; top: 16px; right: 16px; }
+  .btn-edit {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--accent2);
+    font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
+    padding: 7px 14px; border-radius: 20px; cursor: pointer;
+    display: flex; align-items: center; gap: 5px; transition: background .2s, border-color .2s;
+  }
+  .btn-edit:hover { background: var(--border); border-color: var(--accent2); }
+  .btn-edit svg { width: 13px; height: 13px; }
+  /* MAIN */
+  .main { position: relative; z-index: 5; max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
+  .search-bar { position: relative; margin-bottom: 14px; }
+  .search-bar input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 50px;
+    padding: 13px 20px 13px 48px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); outline: none; transition: border-color .2s;
+  }
+  .search-bar input:focus { border-color: var(--accent4); }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-icon { position: absolute; left: 17px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 18px; height: 18px; pointer-events: none; }
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filter-btn {
+    padding: 8px 18px; border-radius: 50px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: var(--accent4); color: var(--accent4); }
+  .filter-btn.active { background: var(--accent4); border-color: var(--accent4); color: #fff; font-weight: 600; }
+  /* GRID */
+  .students-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+  .student-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; cursor: pointer; transition: transform .2s, box-shadow .2s, border-color .2s;
+    display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden;
+  }
+  .student-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent4), var(--accent5));
+    transform: scaleX(0); transform-origin: left; transition: transform .3s;
+  }
+  .student-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--surface2); }
+  .student-card:hover::after { transform: scaleX(1); }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; flex-shrink: 0; }
+  .student-info { flex: 1; min-width: 0; }
+  .student-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+  .student-roll { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .student-meta { font-size: 11px; color: var(--muted); }
+  .fee-dots { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; max-width: 70px; }
+  .fee-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .fee-dot.paid { background: var(--accent3); box-shadow: 0 0 6px rgba(107,203,119,0.5); }
+  .fee-dot.unpaid { background: var(--accent1); box-shadow: 0 0 6px rgba(255,107,107,0.4); }
+  .eligibility-badge { position: absolute; top: 10px; right: 10px; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; padding: 3px 8px; border-radius: 50px; text-transform: uppercase; }
+  .badge-eligible { background: rgba(107,203,119,0.15); color: var(--accent3); border: 1px solid rgba(107,203,119,0.3); }
+  .badge-not-eligible { background: rgba(255,107,107,0.15); color: var(--accent1); border: 1px solid rgba(255,107,107,0.3); }
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+  /* MODAL */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(10,9,20,0.85); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  .overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+    padding: 24px; transform: translateY(30px) scale(0.97); transition: transform .3s; position: relative;
+  }
+  .overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); border-radius: 50%; width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; line-height: 1; transition: background .2s, color .2s;
+  }
+  .modal-close:hover { background: var(--accent1); color: #fff; border-color: var(--accent1); }
+  .modal-avatar { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+  .modal-name { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .modal-roll { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .info-chip { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .info-chip-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+  .info-chip-val { font-size: 13px; font-weight: 600; }
+  .fee-section-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .fee-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .fee-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; }
+  .fee-row-name { font-size: 13px; font-weight: 500; }
+  .fee-row-sub { font-size: 11px; color: var(--muted); }
+  .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track { position: absolute; inset: 0; background: rgba(255,107,107,0.3); border: 1px solid rgba(255,107,107,0.4); border-radius: 50px; cursor: pointer; transition: background .3s, border-color .3s; }
+  .toggle-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent1); transition: transform .3s, background .3s; }
+  .toggle input:checked + .toggle-track { background: rgba(107,203,119,0.25); border-color: rgba(107,203,119,0.4); }
+  .toggle input:checked + .toggle-track::after { transform: translateX(20px); background: var(--accent3); }
+  .modal-eligibility { border-radius: var(--radius); padding: 14px 18px; text-align: center; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.05em; }
+  .modal-eligibility.eligible { background: rgba(107,203,119,0.12); border: 1px solid rgba(107,203,119,0.3); color: var(--accent3); }
+  .modal-eligibility.not-eligible { background: rgba(255,107,107,0.12); border: 1px solid rgba(255,107,107,0.3); color: var(--accent1); }
+  /* EDIT DETAILS */
+  .edit-details-section { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 18px; }
+  .edit-details-header { display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  .edit-details-title { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent4); display: flex; align-items: center; gap: 6px; }
+  .edit-details-title svg { width: 13px; height: 13px; }
+  .edit-details-arrow { color: var(--muted); font-size: 11px; transition: transform .25s; display: inline-block; }
+  .edit-details-arrow.open { transform: rotate(180deg); }
+  .edit-details-body { overflow: hidden; max-height: 0; transition: max-height .35s ease; }
+  .edit-details-body.open { max-height: 300px; padding-top: 14px; }
+  .type-select-wrap { position: relative; }
+  .type-select {
+    width: 100%; background: var(--surface); border: 1.5px solid var(--accent4); border-radius: var(--radius-sm);
+    padding: 11px 36px 11px 14px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    outline: none; cursor: pointer; appearance: none; -webkit-appearance: none; transition: border-color .2s;
+  }
+  .type-select:focus { border-color: var(--accent5); }
+  .type-select option { background: #1a1928; color: var(--text); }
+  .type-select-arrow { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--accent4); font-size: 12px; }
+  .type-indicator { margin-top: 10px; padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .type-indicator.regular { background: rgba(77,150,255,0.1); color: var(--accent4); border: 1px solid rgba(77,150,255,0.25); }
+  .type-indicator.transport { background: rgba(255,217,61,0.1); color: var(--accent2); border: 1px solid rgba(255,217,61,0.25); }
+  .type-indicator.hostel { background: rgba(199,125,255,0.12); color: var(--accent5); border: 1px solid rgba(199,125,255,0.25); }
+  .apply-type-btn {
+    margin-top: 10px; width: 100%; padding: 10px; background: var(--accent4); border: none; border-radius: var(--radius-sm);
+    color: #fff; font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer; transition: opacity .2s;
+  }
+  .apply-type-btn:hover { opacity: 0.88; }
+  /* EDIT PANEL */
+  .edit-panel .modal { max-width: 520px; }
+  .edit-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .edit-tab { padding: 7px 16px; border-radius: 50px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; transition: all .2s; font-family: 'DM Sans', sans-serif; }
+  .edit-tab.active { background: var(--accent4); border-color: var(--accent4); color: #fff; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; display: block; }
+  .form-input, .form-select-edit {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 11px 14px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; transition: border-color .2s; appearance: none;
+  }
+  .form-input:focus, .form-select-edit:focus { border-color: var(--accent4); }
+  .form-select-edit option { background: var(--surface2); }
+  .btn-primary { width: 100%; padding: 12px; background: var(--accent4); border: none; border-radius: var(--radius-sm); color: #fff; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer; transition: opacity .2s, transform .1s; }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-danger { background: rgba(255,107,107,0.15); color: var(--accent1); border: 1px solid rgba(255,107,107,0.3); padding: 5px 10px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s; flex-shrink: 0; }
+  .btn-danger:hover { background: rgba(255,107,107,0.25); }
+  .fee-manage-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .fee-manage-item { display: flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .fee-manage-name { flex: 1; font-size: 13px; font-weight: 500; }
+  .fee-manage-scope { font-size: 11px; color: var(--muted); }
+  .fee-edit-inline { background: none; border: none; color: var(--accent4); cursor: pointer; font-size: 12px; font-weight: 600; padding: 3px 6px; border-radius: 6px; transition: background .2s; flex-shrink: 0; }
+  .fee-edit-inline:hover { background: rgba(77,150,255,0.15); }
+  .section-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--surface2); border: 1px solid var(--border); border-radius: 50px; padding: 10px 24px; font-size: 13px; font-weight: 500; color: var(--text); z-index: 200; opacity: 0; transition: all .3s; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .results-info { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  @media (max-width: 480px) { .modal { padding: 18px; } .dash-card { max-width: 120px; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="edit-btn-wrap">
+    <button class="btn-edit" id="openEditBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      EDIT
+    </button>
+  </div>
+  <div class="college-name">KG College of Arts and Science</div>
+  <div class="exam-title">EXAM TICKET</div>
+  <div class="dash-cards">
+    <div class="dash-card total active" data-dash="all">
+      <div class="dash-num" id="total-count">61</div>
+      <div class="dash-label">Total<br>Students</div>
+    </div>
+    <div class="dash-card eligible" data-dash="eligible">
+      <div class="dash-num" id="eligible-count">0</div>
+      <div class="dash-label">Eligible<br>Students</div>
+    </div>
+    <div class="dash-card not-eligible" data-dash="not-eligible">
+      <div class="dash-num" id="not-eligible-count">0</div>
+      <div class="dash-label">Not<br>Eligible</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="search-bar">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="Search by name or roll number…"/>
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn active" data-filter="all">All Students</button>
+    <button class="filter-btn" data-filter="transport">Transport Students</button>
+    <button class="filter-btn" data-filter="hostel">Hostel Students</button>
+  </div>
+  <div class="results-info" id="resultsInfo"></div>
+  <div class="students-grid" id="studentsGrid"></div>
+</div>
+
+<!-- STUDENT PROFILE MODAL -->
+<div class="overlay" id="profileOverlay">
+  <div class="modal" id="profileModal">
+    <button class="modal-close" id="closeProfileBtn">✕</button>
+    <div id="profileContent"></div>
+  </div>
+</div>
+
+<!-- EDIT PANEL MODAL -->
+<div class="overlay edit-panel" id="editOverlay">
+  <div class="modal" id="editModal">
+    <button class="modal-close" id="closeEditBtn">✕</button>
+    <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:18px;letter-spacing:0.04em;">⚙ EDIT PANEL</div>
+    <div class="edit-tabs">
+      <button class="edit-tab active" data-tab="fees">Fees</button>
+      <button class="edit-tab" data-tab="dept">Department</button>
+      <button class="edit-tab" data-tab="year">Year</button>
+    </div>
+    <div class="tab-content active" id="tab-fees">
+      <div class="fee-section-title">Manage Fees</div>
+      <div class="fee-manage-list" id="feeManageList"></div>
+      <hr class="section-divider"/>
+      <div class="fee-section-title">Add New Fee</div>
+      <div class="form-group">
+        <label class="form-label">Fee Name</label>
+        <input class="form-input" id="newFeeName" placeholder="e.g. Lab Fee"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Applicable To</label>
+        <select class="form-select-edit" id="newFeeScope">
+          <option value="all">All Students</option>
+          <option value="transport">Bus Students</option>
+          <option value="regular">Day Scholars</option>
+          <option value="hostel">Hostel Students</option>
+          <option value="individual">Individual Students</option>
+        </select>
+      </div>
+      <div class="form-group" id="individualPickerWrap" style="display:none;">
+        <label class="form-label">Select Students</label>
+        <div style="margin-bottom:6px;display:flex;gap:6px;">
+          <button type="button" id="selectAllStudentsBtn" style="font-size:11px;padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;">Select All</button>
+          <button type="button" id="clearAllStudentsBtn" style="font-size:11px;padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;">Clear All</button>
+        </div>
+        <div id="studentPickerList" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;"></div>
+      </div>
+      <button class="btn-primary" id="addFeeBtn">+ ADD FEE</button>
+    </div>
+    <div class="tab-content" id="tab-dept">
+      <div class="fee-section-title">Manage Departments</div>
+      <div id="deptList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+      <hr class="section-divider"/>
+      <div class="fee-section-title">Add Department</div>
+      <div class="form-group">
+        <label class="form-label">Department Name</label>
+        <input class="form-input" id="newDeptName" placeholder="e.g. B.Com CA"/>
+      </div>
+      <button class="btn-primary" id="addDeptBtn">+ ADD DEPARTMENT</button>
+    </div>
+    <div class="tab-content" id="tab-year">
+      <div class="fee-section-title">Manage Years</div>
+      <div id="yearList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+      <hr class="section-divider"/>
+      <div class="fee-section-title">Add Year</div>
+      <div class="form-group">
+        <label class="form-label">Year Name</label>
+        <input class="form-input" id="newYearName" placeholder="e.g. IV Year"/>
+      </div>
+      <button class="btn-primary" id="addYearBtn">+ ADD YEAR</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+'use strict';
+
+// ===== DATA =====
+const STUDENT_DATA = [
+  ["AADHARSH R","25bct001"],
+  ["ALLAN PAUL RAJ R","25bct002"],
+  ["BARATH R","25bct003"],
+  ["BHAVANA K","25bct004"],
+  ["BHUVANESWARAN K","25bct005"],
+  ["DEEKSHITHA S","25bct006"],
+  ["DEEPAK M","25bct007"],
+  ["DHANUSH A","25bct008"],
+  ["DHARANI DHARAN S","25bct009"],
+  ["DHARNESH N","25bct010"],
+  ["DIVYASHRI V","25bct011"],
+  ["EVANJLIN SHRIYA A P","25bct012"],
+  ["HANSA NANDHINI I V","25bct014"],
+  ["HARI PRIYA M","25bct015"],
+  ["HARIHARAN V","25bct016"],
+  ["HARISHA M","25bct017"],
+  ["HARIVARSHINI S","25bct018"],
+  ["KANISHKA RR","25bct019"],
+  ["KARUN KUMAR S","25bct020"],
+  ["KASIVISHWANATHAN R","25bct021"],
+  ["KEERTHANA R","25bct022"],
+  ["KEERTHI RAM V","25bct023"],
+  ["KEERTHI V","25bct024"],
+  ["KRITHIKA S","25bct025"],
+  ["LATHIKKA SS","25bct026"],
+  ["MAHESH C B","25bct027"],
+  ["MANIKANDAN N","25bct028"],
+  ["MANUSHA S","25bct029"],
+  ["MERLIN ROSE S","25bct030"],
+  ["MERLIN S","25bct031"],
+  ["MIRTHUNJAI B","25bct032"],
+  ["MOHAMED EHSAN MR","25bct033"],
+  ["MOHAMMED RAIYAN U","25bct034"],
+  ["MUTHU MANI KANDAN S","25bct035"],
+  ["NAVEEN KUMAR K","25bct036"],
+  ["NAVEEN KUMAR A","25bct037"],
+  ["NITHUKRISHNA V","25bct039"],
+  ["NITILA RACHEL R","25bct040"],
+  ["OVIYA B N","25bct041"],
+  ["POORNA DHARSHAN NR","25bct042"],
+  ["PRATHIUSHA E","25bct043"],
+  ["RAKSHAN K","25bct044"],
+  ["M RATHIS","25bct045"],
+  ["RENU PRIYA TR","25bct046"],
+  ["SAIRAM R","25bct047"],
+  ["SANJAY KA","25bct048"],
+  ["SARATHY PRIYAN A","25bct049"],
+  ["SELVAKUMAR A","25bct050"],
+  ["SHABARISH B","25bct051"],
+  ["SHIFIL AHMED KS","25bct052"],
+  ["SIVASURYA S","25bct053"],
+  ["SREEKANTH KS","25bct054"],
+  ["SRI HARINI G","25bct055"],
+  ["SUBIKSHA S","25bct056"],
+  ["SUDHEESH M","25bct057"],
+  ["SWETHA G","25bct058"],
+  ["VARSHINI MN","25bct059"],
+  ["VIDHYA SHREE D","25bct060"],
+  ["VIKASH R","25bct061"],
+  ["VIVEKA P","25bct062"],
+  ["NADISH NANJAN","25bct063"]
+];
+const COLORS = [
+  ['#ff6b6b','#fff'],['#4d96ff','#fff'],['#6bcb77','#fff'],['#ffd93d','#1a1928'],
+  ['#c77dff','#fff'],['#ff9f43','#fff'],['#00d2d3','#fff'],['#ff6348','#fff'],
+  ['#1e90ff','#fff'],['#a29bfe','#fff']
+];
+
+let fees = [
+  { id: 1, name: 'Tuition Fee', scope: 'all', individualIds: [] },
+  { id: 2, name: 'Exam Fee', scope: 'all', individualIds: [] },
+  { id: 3, name: 'Lab Fee', scope: 'all', individualIds: [] },
+  { id: 4, name: 'Bus Fee', scope: 'transport', individualIds: [] },
+  { id: 5, name: 'Hostel Fee', scope: 'hostel', individualIds: [] }
+];
+let feeIdCounter = 6;
+let departments = ['B.Sc CT - A','B.Sc CT - B','BCA','B.Com CA','B.Com'];
+let years = ['I Year','II Year','III Year'];
+
+let students = STUDENT_DATA.map(function(row, i) {
+  var name = row[0], roll = row[1];
+  var type = 'regular';
+  var feeStatus = {};
+  // feeAppliesTo not yet defined here, so inline the logic
+  fees.forEach(function(f) {
+    var applies = f.scope === 'all' || f.scope === type || (f.scope === 'individual' && f.individualIds && f.individualIds.includes(i+1));
+    if (applies) feeStatus[f.id] = Math.random() > 0.3;
+  });
+  return { id: i+1, name: name, roll: roll, dept: 'B.Sc CT - A', year: 'I Year', type: type, feeStatus: feeStatus, cp: COLORS[i % COLORS.length] };
+});
+
+let dashFilter = 'all';
+let typeFilter = 'all';
+
+// ===== HELPERS =====
+function feeAppliesTo(f, s) {
+  if (f.scope === 'all') return true;
+  if (f.scope === 'transport') return s.type === 'transport';
+  if (f.scope === 'regular') return s.type === 'regular';
+  if (f.scope === 'hostel') return s.type === 'hostel';
+  if (f.scope === 'individual') return f.individualIds && f.individualIds.includes(s.id);
+  return false;
+}
+function applicableFees(s) {
+  return fees.filter(function(f) { return feeAppliesTo(f, s); });
+}
+function isEligible(s) {
+  return applicableFees(s).every(function(f) { return s.feeStatus[f.id] === true; });
+}
+function getInitials(name) {
+  return name.split(' ').map(function(n){ return n[0]; }).join('').slice(0,2);
+}
+function getTypeLabel(type) {
+  return type === 'transport' ? '🚌 Bus Student' : type === 'hostel' ? '🏠 Hostel Student' : '🏫 Day Scholar';
+}
+function getTypeHint(type) {
+  return type === 'transport' ? '🚌 Bus Student — Transport fee applies' : type === 'hostel' ? '🏠 Hostel Student — Hostel fee applies' : '🏫 Day Scholar — Common fees only';
+}
+
+// ===== TOAST =====
+var toastTimer;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+
+// ===== COUNTS =====
+function updateCounts() {
+  var elig = students.filter(isEligible).length;
+  document.getElementById('total-count').textContent = students.length;
+  document.getElementById('eligible-count').textContent = elig;
+  document.getElementById('not-eligible-count').textContent = students.length - elig;
+}
+
+// ===== STUDENT GRID =====
+function getFiltered() {
+  var q = document.getElementById('searchInput').value.toLowerCase().trim();
+  return students.filter(function(s) {
+    if (q && !s.name.toLowerCase().includes(q) && !s.roll.toLowerCase().includes(q)) return false;
+    if (typeFilter !== 'all' && s.type !== typeFilter) return false;
+    if (dashFilter === 'eligible' && !isEligible(s)) return false;
+    if (dashFilter === 'not-eligible' && isEligible(s)) return false;
+    return true;
+  });
+}
+
+function renderStudents() {
+  var grid = document.getElementById('studentsGrid');
+  var list = getFiltered();
+  document.getElementById('resultsInfo').textContent = 'Showing ' + list.length + ' of ' + students.length + ' students';
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>No students found</p></div>';
+    return;
+  }
+  grid.innerHTML = list.map(function(s) {
+    var elig = isEligible(s);
+    var appFees = applicableFees(s);
+    var dots = appFees.map(function(f) {
+      return '<div class="fee-dot '+(s.feeStatus[f.id]===true?'paid':'unpaid')+'" title="'+f.name+': '+(s.feeStatus[f.id]?'Paid':'Not Paid')+'"></div>';
+    }).join('');
+    var badge = elig
+      ? '<span class="eligibility-badge badge-eligible">✓ Eligible</span>'
+      : '<span class="eligibility-badge badge-not-eligible">✗ Pending</span>';
+    return '<div class="student-card" data-sid="'+s.id+'">'+
+      badge+
+      '<div class="avatar" style="background:'+s.cp[0]+';color:'+s.cp[1]+'">'+getInitials(s.name)+'</div>'+
+      '<div class="student-info">'+
+        '<div class="student-name">'+s.name+'</div>'+
+        '<div class="student-roll">'+s.roll+'</div>'+
+        '<div class="student-meta">'+s.dept+' · '+s.year+'</div>'+
+      '</div>'+
+      '<div class="fee-dots">'+dots+'</div>'+
+    '</div>';
+  }).join('');
+  updateCounts();
+}
+
+// ===== PROFILE MODAL =====
+function buildFeeRows(s) {
+  var appFees = applicableFees(s);
+  if (!appFees.length) return '<div style="color:var(--muted);font-size:13px;text-align:center;padding:12px">No fees applicable</div>';
+  return appFees.map(function(f) {
+    var paid = s.feeStatus[f.id] === true;
+    var scopeLbl = f.scope==='all' ? 'All Students'
+      : f.scope==='transport' ? 'Bus Students'
+      : f.scope==='regular' ? 'Day Scholars'
+      : f.scope==='hostel' ? 'Hostel Students'
+      : 'Individual';
+    return '<div class="fee-row">'+
+      '<div style="flex:1;min-width:0;">'+
+        '<div class="fee-row-name">'+f.name+'</div>'+
+        '<div class="fee-row-sub">'+scopeLbl+'</div>'+
+      '</div>'+
+      '<label class="toggle">'+
+        '<input type="checkbox" class="fee-toggle" data-sid="'+s.id+'" data-fid="'+f.id+'"'+(paid?' checked':'')+' />'+
+        '<span class="toggle-track"></span>'+
+      '</label>'+
+    '</div>';
+  }).join('');
+}
+
+function openProfile(sid) {
+  var s = students.find(function(x){ return x.id === sid; });
+  if (!s) return;
+  var elig = isEligible(s);
+
+  document.getElementById('profileContent').innerHTML =
+    '<div class="modal-avatar" style="background:'+s.cp[0]+';color:'+s.cp[1]+'">'+getInitials(s.name)+'</div>'+
+    '<div class="modal-name">'+s.name+'</div>'+
+    '<div class="modal-roll">'+s.roll+'</div>'+
+    '<div class="info-grid">'+
+      '<div class="info-chip"><div class="info-chip-label">Department</div><div class="info-chip-val">'+s.dept+'</div></div>'+
+      '<div class="info-chip"><div class="info-chip-label">Year</div><div class="info-chip-val">'+s.year+'</div></div>'+
+      '<div class="info-chip" style="grid-column:1/-1"><div class="info-chip-label">Student Type</div><div class="info-chip-val" id="typeChipVal">'+getTypeLabel(s.type)+'</div></div>'+
+    '</div>'+
+
+    '<div class="edit-details-section">'+
+      '<div class="edit-details-header" id="edHeader">'+
+        '<div class="edit-details-title">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'+
+          'Edit Student Type'+
+        '</div>'+
+        '<span class="edit-details-arrow" id="edArrow">▼</span>'+
+      '</div>'+
+      '<div class="edit-details-body" id="edBody">'+
+        '<div class="type-select-wrap">'+
+          '<select class="type-select" id="studentTypeSelect">'+
+            '<option value="regular"'+(s.type==='regular'?' selected':'')+'>🏫 Day Scholar</option>'+
+            '<option value="transport"'+(s.type==='transport'?' selected':'')+'>🚌 Bus Student</option>'+
+            '<option value="hostel"'+(s.type==='hostel'?' selected':'')+'>🏠 Hostel Student</option>'+
+          '</select>'+
+          '<span class="type-select-arrow">▼</span>'+
+        '</div>'+
+        '<div class="type-indicator '+s.type+'" id="typeIndicator">'+getTypeHint(s.type)+'</div>'+
+        '<button class="apply-type-btn" id="applyTypeBtn">APPLY CHANGE</button>'+
+      '</div>'+
+    '</div>'+
+
+    '<div class="fee-section-title">Fee Status</div>'+
+    '<div class="fee-list" id="profileFeeList">'+buildFeeRows(s)+'</div>'+
+    '<div class="modal-eligibility '+(elig?'eligible':'not-eligible')+'" id="profileElig">'+
+      (elig?'✅ Eligible for Exam':'❌ Not Eligible for Exam — Fees Pending')+
+    '</div>';
+
+  // Collapsible toggle
+  document.getElementById('edHeader').addEventListener('click', function() {
+    var body = document.getElementById('edBody');
+    var arrow = document.getElementById('edArrow');
+    var isOpen = body.classList.toggle('open');
+    arrow.classList.toggle('open', isOpen);
+  });
+
+  // Type select preview
+  document.getElementById('studentTypeSelect').addEventListener('change', function() {
+    var t = this.value;
+    var ind = document.getElementById('typeIndicator');
+    ind.className = 'type-indicator ' + t;
+    ind.textContent = getTypeHint(t);
+  });
+
+  // Apply type change
+  document.getElementById('applyTypeBtn').addEventListener('click', function() {
+    var newType = document.getElementById('studentTypeSelect').value;
+    applyStudentType(sid, newType);
+  });
+
+  document.getElementById('profileOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function applyStudentType(sid, newType) {
+  var s = students.find(function(x){ return x.id === sid; });
+  if (!s) return;
+  s.type = newType;
+
+  // Recalculate fee status based on new type
+  fees.forEach(function(f) {
+    if (feeAppliesTo(f, s)) {
+      if (s.feeStatus[f.id] === undefined) s.feeStatus[f.id] = false;
+    } else {
+      delete s.feeStatus[f.id];
+    }
+  });
+
+  // Update type chip
+  var cv = document.getElementById('typeChipVal');
+  if (cv) cv.textContent = getTypeLabel(newType);
+
+  // Refresh fee list
+  var fl = document.getElementById('profileFeeList');
+  if (fl) fl.innerHTML = buildFeeRows(s);
+
+  updateProfileElig(s);
+  renderStudents();
+  var nameMap = { regular:'Day Scholar', transport:'Bus Student', hostel:'Hostel Student' };
+  showToast(s.name + ' → ' + nameMap[newType]);
+}
+
+function updateProfileElig(s) {
+  var el = document.getElementById('profileElig');
+  if (!el) return;
+  var elig = isEligible(s);
+  el.className = 'modal-eligibility ' + (elig ? 'eligible' : 'not-eligible');
+  el.textContent = elig ? '✅ Eligible for Exam' : '❌ Not Eligible for Exam — Fees Pending';
+}
+
+// Fee toggle via delegation on profileContent
+document.getElementById('profileContent').addEventListener('change', function(e) {
+  if (!e.target.classList.contains('fee-toggle')) return;
+  var sid = parseInt(e.target.getAttribute('data-sid'));
+  var fid = parseInt(e.target.getAttribute('data-fid'));
+  var s = students.find(function(x){ return x.id === sid; });
+  if (!s) return;
+  s.feeStatus[fid] = e.target.checked;
+  updateProfileElig(s);
+  updateCounts();
+  renderStudents();
+  showToast((e.target.checked ? '✅ Paid' : '❌ Unpaid') + ' — ' + s.name);
+});
+
+// Student card clicks
+document.getElementById('studentsGrid').addEventListener('click', function(e) {
+  var card = e.target.closest('.student-card');
+  if (card) openProfile(parseInt(card.getAttribute('data-sid')));
+});
+
+// ===== OVERLAYS =====
+function closeOverlay(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('closeProfileBtn').addEventListener('click', function(){ closeOverlay('profileOverlay'); });
+document.getElementById('closeEditBtn').addEventListener('click', function(){ closeOverlay('editOverlay'); });
+document.getElementById('profileOverlay').addEventListener('click', function(e){ if (e.target === this) closeOverlay('profileOverlay'); });
+document.getElementById('editOverlay').addEventListener('click', function(e){ if (e.target === this) closeOverlay('editOverlay'); });
+
+// ===== DASHBOARD FILTER =====
+document.querySelectorAll('.dash-card').forEach(function(card) {
+  card.addEventListener('click', function() {
+    dashFilter = this.getAttribute('data-dash');
+    document.querySelectorAll('.dash-card').forEach(function(c){ c.classList.remove('active'); });
+    this.classList.add('active');
+    renderStudents();
+  });
+});
+
+// ===== TYPE FILTER =====
+document.querySelectorAll('.filter-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    typeFilter = this.getAttribute('data-filter');
+    document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+    this.classList.add('active');
+    renderStudents();
+  });
+});
+
+// ===== SEARCH =====
+document.getElementById('searchInput').addEventListener('input', renderStudents);
+
+// ===== EDIT PANEL =====
+document.getElementById('openEditBtn').addEventListener('click', function() {
+  renderFeeManageList();
+  renderDeptList();
+  renderYearList();
+  // Reset tabs
+  document.querySelectorAll('.edit-tab').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('.tab-content').forEach(function(c){ c.classList.remove('active'); });
+  document.querySelector('.edit-tab[data-tab="fees"]').classList.add('active');
+  document.getElementById('tab-fees').classList.add('active');
+  document.getElementById('editOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+});
+
+// Tab switching
+document.querySelectorAll('.edit-tab').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.edit-tab').forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('.tab-content').forEach(function(c){ c.classList.remove('active'); });
+    this.classList.add('active');
+    document.getElementById('tab-' + this.getAttribute('data-tab')).classList.add('active');
+  });
+});
+
+// ===== FEE MANAGEMENT =====
+function renderFeeManageList() {
+  var el = document.getElementById('feeManageList');
+  if (!fees.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:10px">No fees added</div>';
+    return;
+  }
+  el.innerHTML = fees.map(function(f) {
+    var scopeLbl = f.scope==='all' ? 'All Students'
+      : f.scope==='transport' ? 'Bus Students'
+      : f.scope==='regular' ? 'Day Scholars'
+      : f.scope==='hostel' ? 'Hostel Students'
+      : 'Individual (' + (f.individualIds ? f.individualIds.length : 0) + ' students)';
+    return '<div class="fee-manage-item">'+
+      '<div style="flex:1;min-width:0;">'+
+        '<div class="fee-manage-name">'+f.name+'</div>'+
+        '<div class="fee-manage-scope">'+scopeLbl+'</div>'+
+      '</div>'+
+      '<button class="fee-edit-inline" data-action="editFee" data-id="'+f.id+'">✏</button>'+
+      '<button class="btn-danger" data-action="deleteFee" data-id="'+f.id+'">✕</button>'+
+    '</div>';
+  }).join('');
+}
+
+document.getElementById('feeManageList').addEventListener('click', function(e) {
+  var btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  var id = parseInt(btn.getAttribute('data-id'));
+  if (btn.getAttribute('data-action') === 'editFee') {
+    var f = fees.find(function(x){ return x.id === id; });
+    if (!f) return;
+    var nn = prompt('Edit fee name:', f.name);
+    if (nn && nn.trim()) { f.name = nn.trim(); renderFeeManageList(); renderStudents(); showToast('Fee updated: ' + f.name); }
+  } else if (btn.getAttribute('data-action') === 'deleteFee') {
+    if (!confirm('Delete this fee?')) return;
+    fees = fees.filter(function(f){ return f.id !== id; });
+    students.forEach(function(s){ delete s.feeStatus[id]; });
+    renderFeeManageList();
+    renderStudents();
+    showToast('Fee deleted');
+  }
+});
+
+// Individual student picker toggle
+document.getElementById('newFeeScope').addEventListener('change', function() {
+  var wrap = document.getElementById('individualPickerWrap');
+  if (this.value === 'individual') {
+    wrap.style.display = 'block';
+    renderStudentPicker();
+  } else {
+    wrap.style.display = 'none';
+  }
+});
+
+function renderStudentPicker() {
+  var list = document.getElementById('studentPickerList');
+  list.innerHTML = students.map(function(s) {
+    return '<label style="display:flex;align-items:center;gap:8px;padding:5px 4px;cursor:pointer;border-radius:6px;transition:background .15s;" onmouseover="this.style.background=\'var(--surface2)\'" onmouseout="this.style.background=\'transparent\'">'+
+      '<input type="checkbox" class="student-pick-cb" data-sid="'+s.id+'" style="width:14px;height:14px;accent-color:var(--accent4);cursor:pointer;flex-shrink:0;"/>'+
+      '<span style="font-size:12px;font-weight:500;">'+s.name+'</span>'+
+      '<span style="font-size:11px;color:var(--muted);margin-left:auto;">'+s.roll+'</span>'+
+    '</label>';
+  }).join('');
+}
+
+document.getElementById('selectAllStudentsBtn').addEventListener('click', function() {
+  document.querySelectorAll('.student-pick-cb').forEach(function(cb){ cb.checked = true; });
+});
+document.getElementById('clearAllStudentsBtn').addEventListener('click', function() {
+  document.querySelectorAll('.student-pick-cb').forEach(function(cb){ cb.checked = false; });
+});
+
+document.getElementById('addFeeBtn').addEventListener('click', function() {
+  var name = document.getElementById('newFeeName').value.trim();
+  var scope = document.getElementById('newFeeScope').value;
+  if (!name) { showToast('Enter a fee name'); return; }
+  var individualIds = [];
+  if (scope === 'individual') {
+    document.querySelectorAll('.student-pick-cb:checked').forEach(function(cb){ individualIds.push(parseInt(cb.getAttribute('data-sid'))); });
+    if (!individualIds.length) { showToast('Select at least one student'); return; }
+  }
+  var nf = { id: feeIdCounter++, name: name, scope: scope, individualIds: individualIds };
+  fees.push(nf);
+  students.forEach(function(s) {
+    if (feeAppliesTo(nf, s)) s.feeStatus[nf.id] = false;
+  });
+  document.getElementById('newFeeName').value = '';
+  document.getElementById('newFeeScope').value = 'all';
+  document.getElementById('individualPickerWrap').style.display = 'none';
+  renderFeeManageList();
+  renderStudents();
+  var scopeLabel = scope==='all'?'All Students':scope==='transport'?'Bus Students':scope==='regular'?'Day Scholars':scope==='hostel'?'Hostel Students':'Individual ('+individualIds.length+')';
+  showToast('Fee added: ' + name + ' → ' + scopeLabel);
+});
+
+// ===== DEPT MANAGEMENT =====
+function renderDeptList() {
+  document.getElementById('deptList').innerHTML = departments.map(function(d, i) {
+    return '<div class="fee-manage-item">'+
+      '<div class="fee-manage-name">'+d+'</div>'+
+      '<button class="fee-edit-inline" data-action="editDept" data-idx="'+i+'">✏</button>'+
+      '<button class="btn-danger" data-action="deleteDept" data-idx="'+i+'">✕</button>'+
+    '</div>';
+  }).join('');
+}
+
+document.getElementById('deptList').addEventListener('click', function(e) {
+  var btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  var i = parseInt(btn.getAttribute('data-idx'));
+  if (btn.getAttribute('data-action') === 'editDept') {
+    var nn = prompt('Edit department:', departments[i]);
+    if (nn && nn.trim()) {
+      var old = departments[i]; departments[i] = nn.trim();
+      students.forEach(function(s){ if (s.dept === old) s.dept = nn.trim(); });
+      renderDeptList(); renderStudents(); showToast('Department updated');
+    }
+  } else if (btn.getAttribute('data-action') === 'deleteDept') {
+    if (!confirm('Delete department "'+departments[i]+'"?')) return;
+    departments.splice(i,1); renderDeptList(); showToast('Department deleted');
+  }
+});
+
+document.getElementById('addDeptBtn').addEventListener('click', function() {
+  var name = document.getElementById('newDeptName').value.trim();
+  if (!name) { showToast('Enter department name'); return; }
+  departments.push(name);
+  document.getElementById('newDeptName').value = '';
+  renderDeptList();
+  showToast('Department added: ' + name);
+});
+
+// ===== YEAR MANAGEMENT =====
+function renderYearList() {
+  document.getElementById('yearList').innerHTML = years.map(function(y, i) {
+    return '<div class="fee-manage-item">'+
+      '<div class="fee-manage-name">'+y+'</div>'+
+      '<button class="fee-edit-inline" data-action="editYear" data-idx="'+i+'">✏</button>'+
+      '<button class="btn-danger" data-action="deleteYear" data-idx="'+i+'">✕</button>'+
+    '</div>';
+  }).join('');
+}
+
+document.getElementById('yearList').addEventListener('click', function(e) {
+  var btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  var i = parseInt(btn.getAttribute('data-idx'));
+  if (btn.getAttribute('data-action') === 'editYear') {
+    var nn = prompt('Edit year:', years[i]);
+    if (nn && nn.trim()) {
+      var old = years[i]; years[i] = nn.trim();
+      students.forEach(function(s){ if (s.year === old) s.year = nn.trim(); });
+      renderYearList(); renderStudents(); showToast('Year updated');
+    }
+  } else if (btn.getAttribute('data-action') === 'deleteYear') {
+    if (!confirm('Delete year "'+years[i]+'"?')) return;
+    years.splice(i,1); renderYearList(); showToast('Year deleted');
+  }
+});
+
+document.getElementById('addYearBtn').addEventListener('click', function() {
+  var name = document.getElementById('newYearName').value.trim();
+  if (!name) { showToast('Enter year name'); return; }
+  years.push(name);
+  document.getElementById('newYearName').value = '';
+  renderYearList();
+  showToast('Year added: ' + name);
+});
+
+// ===== INIT =====
+renderStudents();
+updateCounts();
+
+})();
+</script>
+</body>
+</html>
